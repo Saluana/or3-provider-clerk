@@ -1,6 +1,6 @@
 <template>
     <div class="space-y-3">
-        <SignedOut>
+        <Show when="signed-out">
             <SignInButton mode="modal">
                 <UButton
                     block
@@ -12,9 +12,9 @@
                     Sign in
                 </UButton>
             </SignInButton>
-        </SignedOut>
+        </Show>
 
-        <SignedIn>
+        <Show when="signed-in">
             <UButton
                 block
                 size="xl"
@@ -24,7 +24,7 @@
             >
                 Continue
             </UButton>
-        </SignedIn>
+        </Show>
 
         <p class="text-sm text-[var(--md-on-surface-variant)] text-center">
             Sign in with your configured identity provider to continue.
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { SignInButton, SignedIn, SignedOut } from '@clerk/vue';
+import { SignInButton, Show } from '@clerk/vue';
 
 const loginIcon = 'i-lucide-log-in';
 </script>

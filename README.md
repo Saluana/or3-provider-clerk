@@ -1,5 +1,7 @@
 # or3-provider-clerk
 
+Version `0.0.14` uses Clerk Core 3 and the Vue `Show` component for the sidebar and lock page. Remove the OR3 Chat patch for `0.0.13` when upgrading.
+
 The auth UI adapter exposes `openSignIn()` through Clerk's client API. Updated
 hosts use it to open Clerk's existing sign-in modal directly from chat cards and
 blocked sends, including when mobile navigation is closed.

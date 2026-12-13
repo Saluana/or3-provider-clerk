@@ -21,6 +21,7 @@ import type { AuthProvider, ProviderSession } from '~~/server/auth/types';
 import { CLERK_PROVIDER_ID } from '~~/shared/cloud/provider-ids';
 import { clerkClient, clerkMiddleware } from '@clerk/nuxt/server';
 import { createError } from 'h3';
+import { asClerkEvent } from './clerk-event';
 import { getClerkAuthorizedParties } from './authorized-parties';
 
 /**
@@ -50,7 +51,7 @@ async function getVerifiedProfile(event: H3Event, userId: string): Promise<Verif
         pending = (async () => {
             let clerkUser;
             try {
-                clerkUser = await clerkClient(event).users.getUser(userId);
+                clerkUser = await clerkClient(asClerkEvent(event)).users.getUser(userId);
             } catch (error) {
                 const status = (error as { status?: number })?.status;
                 if (status === 404) {
@@ -117,7 +118,7 @@ export const clerkAuthProvider: AuthProvider = {
             const middleware = clerkMiddleware({
                 authorizedParties: getClerkAuthorizedParties(event),
             });
-            await middleware(event);
+            await middleware(asClerkEvent(event));
             authFn = event.context.auth as (() => unknown) | undefined;
         }
 

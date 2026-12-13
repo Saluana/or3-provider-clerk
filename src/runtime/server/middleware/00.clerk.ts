@@ -26,6 +26,7 @@
 import { useRuntimeConfig } from '#imports';
 import { defineEventHandler } from 'h3';
 import { CLERK_PROVIDER_ID } from '~~/shared/cloud/provider-ids';
+import { asClerkEvent } from '../auth/clerk-event';
 import { getClerkAuthorizedParties } from '../auth/authorized-parties';
 import { keepHandshakeCookies } from '../auth/handshake-cookies';
 
@@ -45,5 +46,5 @@ export default defineEventHandler(async (event) => {
         authorizedParties: getClerkAuthorizedParties(event),
     });
     // The handshake redirect's cookies must survive on plain HTTP origins.
-    return keepHandshakeCookies(await middleware(event));
+    return keepHandshakeCookies(await middleware(asClerkEvent(event)));
 });

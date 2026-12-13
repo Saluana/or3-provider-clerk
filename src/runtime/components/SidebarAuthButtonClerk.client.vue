@@ -1,5 +1,5 @@
 <template>
-    <SignedIn>
+    <Show when="signed-in">
         <button
             v-if="isMoreSheetLayout"
             type="button"
@@ -36,9 +36,9 @@
                 }"
             />
         </div>
-    </SignedIn>
+    </Show>
 
-    <SignedOut>
+    <Show when="signed-out">
         <SignInButton mode="modal">
             <button
                 v-if="isMoreSheetLayout"
@@ -82,14 +82,13 @@
                 </template>
             </UButton>
         </SignInButton>
-    </SignedOut>
+    </Show>
 </template>
 
 <script setup lang="ts">
 import {
     SignInButton,
-    SignedIn,
-    SignedOut,
+    Show,
     UserButton,
     useClerk,
 } from '@clerk/vue';
