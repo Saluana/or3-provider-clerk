@@ -2,7 +2,7 @@
 
 Version `0.0.14` uses Clerk Core 3 and the Vue `Show` component for the sidebar and lock page. Remove the OR3 Chat patch for `0.0.13` when upgrading.
 
-On mobile, open **More → Sign out** to end the current Clerk session.
+Starting with `0.0.15`, open **More → Sign out** on mobile to end the current Clerk session.
 **Account** opens profile settings. On desktop, choose **Sign out** from the
 avatar menu. Disconnecting OpenRouter is a separate action.
 
