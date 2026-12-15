@@ -1,28 +1,45 @@
 <template>
     <Show when="signed-in">
-        <button
-            v-if="isMoreSheetLayout"
-            type="button"
-            class="more-row"
-            aria-label="Account menu"
-            @click="openAccount"
-        >
-            <span
-                class="more-row-icon more-row-icon--admin"
-                aria-hidden="true"
+        <template v-if="isMoreSheetLayout">
+            <button
+                type="button"
+                class="more-row"
+                aria-label="Account"
+                @click="openAccount"
             >
-                <UIcon name="lucide:user" />
-            </span>
-            <span class="more-row-copy">
-                <span class="more-row-label">Account</span>
-                <span class="more-row-desc">Manage your profile & settings</span>
-            </span>
-            <UIcon
-                name="lucide:chevron-right"
-                class="more-row-chevron"
-                aria-hidden="true"
-            />
-        </button>
+                <span
+                    class="more-row-icon more-row-icon--admin"
+                    aria-hidden="true"
+                >
+                    <UIcon name="lucide:user" />
+                </span>
+                <span class="more-row-copy">
+                    <span class="more-row-label">Account</span>
+                    <span class="more-row-desc">Manage your profile & settings</span>
+                </span>
+                <UIcon
+                    name="lucide:chevron-right"
+                    class="more-row-chevron"
+                    aria-hidden="true"
+                />
+            </button>
+            <button
+                type="button"
+                class="more-row"
+                :disabled="signingOut"
+                @click="signOut"
+            >
+                <span class="more-row-icon more-row-icon--admin" aria-hidden="true">
+                    <UIcon name="lucide:log-out" />
+                </span>
+                <span class="more-row-copy">
+                    <span class="more-row-label">{{ signingOut ? 'Signing out…' : 'Sign out' }}</span>
+                    <span v-if="signOutFailed" role="alert" class="more-row-desc">
+                        Couldn’t sign out. Please try again.
+                    </span>
+                </span>
+            </button>
+        </template>
         <div
             v-else
             class="h-[54px] w-[54px] flex items-center justify-center cursor-pointer rounded-[var(--md-border-radius)] hover:bg-[var(--md-surface-hover)]! transition-colors"
@@ -92,7 +109,7 @@ import {
     UserButton,
     useClerk,
 } from '@clerk/vue';
-import { computed, inject, unref } from 'vue';
+import { computed, inject, ref, unref } from 'vue';
 
 type AuthUiLayout = 'rail' | 'more-sheet';
 
@@ -111,6 +128,28 @@ const isMoreSheetLayout = computed(
 );
 
 const clerk = useClerk();
+const signingOut = ref(false);
+const signOutFailed = ref(false);
+
+async function signOut(): Promise<void> {
+    if (signingOut.value) return;
+    const client = clerk.value;
+    const sessionId = client?.session?.id;
+    if (!client || !sessionId) {
+        signOutFailed.value = true;
+        return;
+    }
+    signingOut.value = true;
+    signOutFailed.value = false;
+    try {
+        // The existing session bridge handles confirmed sign-out and cleanup.
+        await client.signOut({ sessionId });
+    } catch {
+        signOutFailed.value = true;
+    } finally {
+        signingOut.value = false;
+    }
+}
 
 function openAccount(): void {
     clerk.value?.openUserProfile();
