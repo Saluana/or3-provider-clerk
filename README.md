@@ -10,7 +10,7 @@ The auth UI adapter exposes `openSignIn()` through Clerk's client API. Updated
 hosts use it to open Clerk's existing sign-in modal directly from chat cards and
 blocked sends, including when mobile navigation is closed.
 
-Requires **Node.js 24.22.1 or newer on the 24.x line**, matching OR3 Chat. Development and CI pin **24.22.1** in `.node-version`.
+Requires **Node.js 24.22.1 or newer on the 24.x line**, matching OR3 Chat. Development and CI pin **24.24.0** in `.node-version`.
 
 Clerk authentication provider for [OR3 Chat](https://github.com/or3-chat/or3-chat) — SSR-safe auth middleware, token brokering, and session management via Clerk.
 
@@ -168,3 +168,13 @@ installed package, so local development does not publish these changes.
 
 Manual runs of **Publish npm package** qualify the selected revision. To
 publish the qualified tarball, push a `v<version>` tag matching `package.json`.
+
+### Local dependency maintenance
+
+Use the pinned Bun version and `bun install --frozen-lockfile`. The development
+toolchain overrides `tar` to 8.1.12 for security fixes. The prepare script
+applies a compatibility patch to `@mapbox/node-pre-gyp` 2.0.3 for promise-based
+archive creation and stream extraction. Keep the override, patch and prepare
+step together until the upstream dependency supports a patched tar release.
+After changing them, verify a clean install, build, tests and a packed install
+in OR3 Chat. The host manages its own transitive dependency fixes.
