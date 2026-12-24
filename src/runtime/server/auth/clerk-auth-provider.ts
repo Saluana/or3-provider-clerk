@@ -156,4 +156,24 @@ export const clerkAuthProvider: AuthProvider = {
             claims: auth.sessionClaims,
         };
     },
+
+    /**
+     * Starts a separate session for the same person in OR3's Mac app, after they agreed to it in their
+     * own browser. Clerk makes sessions in the page, so this gives a ticket that works once, for a
+     * minute. `finishAppSignIn` in the browser plugin uses it.
+     */
+    async startAppSession(event: H3Event, userId: string): Promise<{ ticket: string } | null> {
+        try {
+            const { token } = await clerkClient(asClerkEvent(event)).signInTokens.createSignInToken({
+                userId,
+                expiresInSeconds: 60,
+            });
+            return { ticket: token };
+        } catch (error) {
+            // Banned, locked or deleted since then. Anything else is Clerk's trouble, not an answer.
+            const status = (error as { status?: number })?.status;
+            if (status === 403 || status === 404 || status === 422) return null;
+            throw error;
+        }
+    },
 };
