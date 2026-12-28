@@ -5,7 +5,8 @@ const order: string[] = [];
 function clerk({ status = 'complete', session = null as { id: string } | null } = {}) {
   const create = vi.fn(async () => { order.push('create'); return { status, createdSessionId: 'sess_new' }; });
   const setActive = vi.fn(async () => { order.push('active'); });
-  const signOut = vi.fn(async () => { order.push('out'); });
+  // Like Clerk: with no callback, signing out leaves the page.
+  const signOut = vi.fn(async (callback?: () => void) => { order.push(callback ? 'out' : 'left the page'); callback?.(); });
   Object.assign(window, { Clerk: { loaded: true, session, client: { signIn: { create } }, setActive, signOut } });
   return { create, setActive };
 }
