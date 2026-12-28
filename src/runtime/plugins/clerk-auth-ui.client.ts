@@ -1,10 +1,12 @@
 import { defineNuxtPlugin, useNuxtApp, useRuntimeConfig } from '#imports';
 import { useClerk } from '@clerk/vue';
+import { finishAppSignIn } from '../lib/finish-app-sign-in.client';
 
 type AuthUiRegistryInput = {
     id: string;
     component: unknown;
     openSignIn?: () => void;
+    finishAppSignIn?: (ticket: string) => Promise<void>;
 };
 
 type AuthUiRegistryBridge = {
@@ -19,26 +21,17 @@ type AuthUiRegistryGlobalState = typeof globalThis & {
 
 const CLERK_PROVIDER_ID = 'clerk';
 
-function tryRegisterAuthUiAdapter(component: unknown, openSignIn: () => void): boolean {
+function tryRegisterAuthUiAdapter(input: AuthUiRegistryInput): boolean {
     const nuxtApp = useNuxtApp() as AuthUiRegistryBridge;
     if (typeof nuxtApp.$registerAuthUiAdapter !== 'function') {
         return false;
     }
 
-    nuxtApp.$registerAuthUiAdapter({
-        id: CLERK_PROVIDER_ID,
-        component,
-        openSignIn,
-    });
+    nuxtApp.$registerAuthUiAdapter(input);
     return true;
 }
 
-function enqueueAuthUiAdapter(component: unknown, openSignIn: () => void): void {
-    const payload: AuthUiRegistryInput = {
-        id: CLERK_PROVIDER_ID,
-        component,
-        openSignIn,
-    };
+function enqueueAuthUiAdapter(payload: AuthUiRegistryInput): void {
     const globalState = globalThis as AuthUiRegistryGlobalState;
     if (!Array.isArray(globalState.__or3AuthUiAdapterQueue__)) {
         globalState.__or3AuthUiAdapterQueue__ = [];
@@ -106,9 +99,13 @@ export default defineNuxtPlugin(async () => {
     }
 
     const openSignIn = () => { clerk.value?.openSignIn(); };
-    if (!tryRegisterAuthUiAdapter(componentModule.default, openSignIn)) {
-        enqueueAuthUiAdapter(componentModule.default, openSignIn);
-    }
+    const adapter: AuthUiRegistryInput = {
+        id: CLERK_PROVIDER_ID,
+        component: componentModule.default,
+        openSignIn,
+        finishAppSignIn,
+    };
+    if (!tryRegisterAuthUiAdapter(adapter)) enqueueAuthUiAdapter(adapter);
 
     const lockPageModule = (await import('../components/ClerkLockPage.client.vue')) as {
         default?: unknown;

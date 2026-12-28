@@ -19,6 +19,7 @@ Clerk authentication provider for [OR3 Chat](https://github.com/or3-chat/or3-cha
 - **SSR auth middleware** (`00.clerk`) — runs Clerk's `clerkMiddleware()` so `event.context.auth` is available to downstream SSR endpoints
 - Clerk session tokens are restricted to the exact origins in `OR3_ALLOWED_ORIGINS` and `OR3_PUBLIC_DOMAIN`; configure at least one for production. Verified primary-email profile enrichment is cached for at most 30 seconds while every request still authenticates its token.
 - **`AuthProvider`** (`clerk`) — resolves OR3 sessions from the Clerk SSR context and validates the session JWT
+- **Signing in to OR3's Mac app** — `startAppSession` makes a Clerk sign-in token that works once, for a minute, and `finishAppSignIn` trades it for a session in the app's own window. It needs nothing beyond the usual Clerk keys. The browser and the app hold separate sessions
 - **Server `ProviderTokenBroker`** (`clerk`) — mints Clerk JWT template tokens (e.g. the Convex template) for SSR endpoints
 - **Client auth token broker** — exposes Clerk session tokens through `useAuthTokenBroker()` for direct-mode sync providers
 - **Admin auth adapter** — reports Clerk key configuration status/warnings in the admin dashboard

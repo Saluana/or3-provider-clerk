@@ -6,12 +6,14 @@ import {
     type AuthorizationCaseId,
 } from '~~/shared/testing/contracts/authorization';
 
-const { clerkClientMock, clerkMiddlewareMock, getUserMock } = vi.hoisted(() => ({
+const { clerkClientMock, clerkMiddlewareMock, createSignInTokenMock, getUserMock } = vi.hoisted(() => ({
+    createSignInTokenMock: vi.fn(),
     getUserMock: vi.fn(),
     clerkClientMock: vi.fn(() => ({
         users: {
             getUser: getUserMock,
         },
+        signInTokens: { createSignInToken: createSignInTokenMock },
     })),
     clerkMiddlewareMock: vi.fn(),
 }));
@@ -66,6 +68,16 @@ describe('clerkAuthProvider', () => {
             },
         });
         expect(result.executed).toEqual(Array.from(supported));
+    });
+    it('gives the Mac app a ticket that lasts a minute, and nothing for an account that is gone', async () => {
+        const event = { context: {} } as unknown as H3Event;
+        createSignInTokenMock.mockResolvedValueOnce({ token: 'one-time' });
+        await expect(clerkAuthProvider.startAppSession(event, 'user_1')).resolves.toEqual({ ticket: 'one-time' });
+        expect(createSignInTokenMock).toHaveBeenCalledWith({ userId: 'user_1', expiresInSeconds: 60 });
+        createSignInTokenMock.mockRejectedValueOnce(Object.assign(new Error('gone'), { status: 404 }));
+        await expect(clerkAuthProvider.startAppSession(event, 'user_1')).resolves.toBeNull();
+        createSignInTokenMock.mockRejectedValueOnce(Object.assign(new Error('down'), { status: 503 }));
+        await expect(clerkAuthProvider.startAppSession(event, 'user_1')).rejects.toThrow('down');
     });
     it('bootstraps auth context via clerkMiddleware when auth is missing', async () => {
         clerkMiddlewareMock.mockReturnValue(async (event: H3Event) => {

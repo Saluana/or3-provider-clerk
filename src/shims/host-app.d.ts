@@ -31,6 +31,7 @@ declare module '~~/server/auth/types' {
     export interface AuthProvider {
         name: string;
         getSession(event: H3Event): Promise<ProviderSession | null>;
+        startAppSession?(event: H3Event, userId: string): Promise<{ ticket?: string } | null>;
     }
 }
 
