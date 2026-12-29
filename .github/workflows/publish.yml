@@ -39,7 +39,6 @@ jobs:
       - name: Prepare OR3 Chat host types
         working-directory: or3-chat
         run: bun install --frozen-lockfile
-      - run: npm install --global npm@11
       - run: bun install --frozen-lockfile
       - name: Test npm propagation verifier offline
         run: bun test scripts/__tests__/npm-propagation.test.ts
@@ -101,7 +100,7 @@ jobs:
         with:
           node-version: "24.24.0"
           registry-url: https://registry.npmjs.org
-      - run: npm install --global npm@11
+      # Keep this OIDC-authorized job free of runtime npm package installation.
       - name: Publish immutable package
         run: |
           set -euo pipefail
