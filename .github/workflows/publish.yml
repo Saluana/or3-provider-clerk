@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Saluana/or3-chat
-          ref: 88f5d236db1bbb3488705ebe2a42d94fcf62b8df
+          ref: 8b74992cfa3d39e3126fdef3fb5d7159c0707479
           path: or3-chat
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

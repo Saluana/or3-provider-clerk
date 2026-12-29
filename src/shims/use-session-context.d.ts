@@ -17,7 +17,9 @@ export declare function useSessionContext(options?: { autoLoad?: boolean }): {
     data: ComputedRef<SessionPayload | null>;
     pending: Ref<boolean>;
     error: Ref<Error | null>;
-    refresh: () => Promise<void>;
+    refresh: (options?: {
+        shouldCommit?: (payload: SessionPayload) => boolean | Promise<boolean>;
+    }) => Promise<SessionPayload | void>;
 };
 
 export declare function getCachedSessionContext(): SessionInfo | null;
