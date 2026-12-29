@@ -107,6 +107,8 @@ match the invite address.
 
 Clerk issues provider-specific JWTs via **JWT templates** configured in the Clerk dashboard. The token broker passes the request's `template` through to `session.getToken({ template })`, so each direct-mode sync provider (e.g. Convex direct mode) gets a token for its own template without core code depending on the Clerk SDK. If no template is requested, Clerk's default session token is used. Empty or failed token minting is logged and returns `null` rather than throwing.
 
+Account switches require a host with the session refresh `shouldCommit` hook. The bridge waits for matching Clerk and server identities before running logout cleanup for the previous OR3 account and publishing the replacement session. Workspace cache retention follows the host logout policy. Failed checks and incomplete Clerk profiles leave local data intact.
+
 Client token requests share an in-flight mint only within the same Clerk session
 and template. Switching accounts cannot reuse another session's pending token.
 Session recovery succeeds only after a non-empty token is obtained. Client token,

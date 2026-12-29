@@ -11,7 +11,7 @@
  */
 
 declare module '~/utils/logout-cleanup' {
-    export function logoutCleanup(nuxtApp?: unknown): Promise<void>;
+    export function logoutCleanup(nuxtApp?: unknown, options?: { workspaceAccountId?: string }): Promise<void>;
 }
 
 declare module '~~/shared/cloud/provider-ids' {
