@@ -16,21 +16,45 @@ export default defineNuxtPlugin(async () => {
     if (!clerk?.addListener) return;
 
     let observedSessionId: string | null | undefined;
+    let observedProviderUserId: string | null | undefined;
+    let retainedProviderUserId: string | undefined;
     let generation = 0;
     const unsubscribe = clerk.addListener(async () => {
         // Clerk also notifies for resource and token updates. A stable session
         // is not an auth transition and must not consume the host's IP budget.
         const currentSession = clerk.session;
         const sessionId = currentSession?.id ?? null;
+        const providerUserId = currentSession?.user?.id ?? null;
         const firstObservation = observedSessionId === undefined;
-        if (sessionId === observedSessionId) return;
-        observedSessionId = sessionId;
-        const observedGeneration = ++generation;
+        if (sessionId === observedSessionId && providerUserId === observedProviderUserId) return;
         const hostSession = data.value?.session;
+        const previousProviderUserId = retainedProviderUserId ?? hostSession?.providerUserId;
+        observedSessionId = sessionId;
+        observedProviderUserId = providerUserId;
+        const observedGeneration = ++generation;
+
+        // A replacement Clerk user is a local-data boundary. Clear the prior
+        // user's workspace before refreshing the host into the new identity.
+        // A missing user ID cannot prove that the replacement is the same user.
+        const providerUserChanged = Boolean(
+            currentSession
+            && (
+                (previousProviderUserId && providerUserId !== previousProviderUserId)
+                || (hostSession?.authenticated && !previousProviderUserId)
+            )
+        );
+        if (providerUserChanged) {
+            await logoutCleanup(nuxtApp as unknown as Parameters<typeof logoutCleanup>[0]);
+            if (generation !== observedGeneration || (clerk.session?.id ?? null) !== sessionId) return;
+            retainedProviderUserId = providerUserId ?? undefined;
+        } else if (providerUserId) {
+            retainedProviderUserId = providerUserId;
+        }
+
         if (firstObservation && (
             (!currentSession && !hostSession?.authenticated)
-            || (currentSession?.user?.id && hostSession?.authenticated &&
-                hostSession.providerUserId === currentSession.user.id)
+            || (providerUserId && hostSession?.authenticated &&
+                hostSession.providerUserId === providerUserId)
         )) return;
 
         // A real identity transition needs a fresh check, not an in-flight
@@ -58,6 +82,7 @@ export default defineNuxtPlugin(async () => {
         if (clerk.session || generation !== observedGeneration || data.value?.session?.authenticated) return;
 
         await logoutCleanup(nuxtApp as unknown as Parameters<typeof logoutCleanup>[0]);
+        retainedProviderUserId = undefined;
     });
 
     if (import.meta.hot) {
